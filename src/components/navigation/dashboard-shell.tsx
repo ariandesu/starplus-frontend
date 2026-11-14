@@ -108,6 +108,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    // On a first visit the new service worker claims the page (clientsClaim),
+    // which also fires controllerchange. Only a page that was already
+    // controlled has really been updated.
+    if (!navigator.serviceWorker.controller) return;
     const onController = () => setUpdated(true);
     navigator.serviceWorker.addEventListener("controllerchange", onController);
     return () => {
@@ -123,7 +127,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Suspense>
       <div className={cn("relative z-10 flex min-h-full flex-col", !bare && "lg:pl-[264px]")}>
         {updated && (
-          <p role="status" className="bg-accent px-4 py-1.5 text-center text-xs font-semibold text-accent-foreground">
+          <p
+            role="status"
+            className="fixed inset-x-0 bottom-0 z-[60] pb-[max(0.375rem,env(safe-area-inset-bottom))] bg-accent px-4 pt-1.5 text-center text-xs font-semibold text-accent-foreground shadow-card"
+          >
             Updated.{" "}
             <button type="button" onClick={() => window.location.reload()} className="underline">
               Reload
